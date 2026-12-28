@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проект — Zenze</title>
+    <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+<div class="bg-layers" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <div class="bg-noise"></div>
+</div>
+
+<header class="header">
+    <div class="container header-inner">
+        <a class="logo" href="главная страница.html">
+            <span class="logo-icon">🌿</span>
+            <span class="logo-text">
+                <strong>ZENZE</strong>
+                <small>Agri Solutions</small>
+            </span>
+        </a>
+        <nav class="nav">
+            <a class="nav-link" href="главная страница.html">Главная</a>
+            <a class="nav-link" href="главная страница.html#cases">Проекты</a>
+            <a class="nav-link" href="личный кабинет.html">Личный кабинет</a>
+        </nav>
+        <div class="header-actions">
+            <a href="личный кабинет.html" class="btn btn-green">Создать проект →</a>
+        </div>
+    </div>
+</header>
+
+<section class="project-page">
+    <div class="container">
+        <a href="главная страница.html#cases" class="project-back">← Все проекты</a>
+
+        <div id="project-content">
+            <p class="admin-empty">Загрузка…</p>
+        </div>
+    </div>
+</section>
+
+<script src="data.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var box = document.getElementById('project-content');
+
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get('id');
+
+    if (!id) {
+        box.innerHTML = '<p class="admin-empty">Не указан ID проекта. <a href="главная страница.html#cases" style="color:var(--green-light)">Вернуться к проектам</a></p>';
+        return;
+    }
+
+    var project = getCase(id);
+
+    if (!project) {
+        box.innerHTML = '<p class="admin-empty">Проект не найден. Возможно, он был удалён. <a href="главная страница.html#cases" style="color:var(--green-light)">Вернуться к проектам</a></p>';
+        return;
+    }
+
+    document.title = project.title + ' — Zenze';
+
+    var images = project.images || [];
+    var galleryHtml = '';
+
+    if (images.length) {
+        galleryHtml = '<div class="project-gallery">' +
+            images.map(function (src) {
+                return '<img src="' + src + '" alt="' + project.title + '" class="project-image">';
+            }).join('') +
+        '</div>';
+    } else {
+        galleryHtml = '<div class="project-gallery"><div class="project-image project-image-placeholder">🌱</div></div>';
+    }
+
+    box.innerHTML =
+        '<article class="project-article">' +
+            '<span class="project-badge">Реализованный проект</span>' +
+            '<h1 class="project-title">' + project.title + '</h1>' +
+            galleryHtml +
+            '<div class="project-description">' +
+                '<h2>Описание</h2>' +
+                '<p>' + (project.text || 'Описание пока не заполнено.') + '</p>' +
+            '</div>' +
+        '</article>';
+});
+</script>
+
+</body>
+</html>

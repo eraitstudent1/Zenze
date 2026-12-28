@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a class="logo" href="главная страница.html">
+            <span class="logo-icon">🌿</span>
+            <span class="logo-text">
+                <strong>ZENZE</strong>
+                <small>Agri Solutions</small>
+            </span>
+        </a>
+        <nav class="nav">
+            <a class="nav-link" href="главная страница.html">Главная</a>
+            <a class="nav-link" href="главная страница.html#cases">Проекты</a>
+            <a class="nav-link active" href="личный кабинет.html">Личный кабинет</a>
+        </nav>
+    </div>
+</header>
+
+<section class="block1">
+    <div class="container">
+        <div class="admin-head">
+            <div>
+                <h1 class="admin-title">Личный кабинет</h1>
+                <p class="admin-subtitle">Управление проектами и записями</p>
+            </div>
+            <button class="btn btn-green" id="showForm">+ Создать запись</button>
+        </div>
+
+        <form class="form" id="form" hidden>
+            <div class="field">
+                <label for="title">Название проекта</label>
+                <input id="title" type="text" placeholder="Например: Оптимизация полива">
+            </div>
+
+            <div class="field">
+                <label for="text">Описание</label>
+                <textarea id="text" rows="4" placeholder="Кратко опишите проект"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="img1">Картинка</label>
+                <input class="img-input" id="img1" type="file" accept="image/*">
+            </div>
+
+            <div class="row">
+                <button class="btn btn-green" type="submit">Сохранить</button>
+                <button class="btn btn-ghost" type="button" id="cancel">Отмена</button>
+            </div>
+        </form>
+
+        <div class="admin-list" id="list"></div>
+    </div>
+</section>
+
+<script src="data.js"></script>
+<script>
+    var form = document.getElementById("form");
+    var listBox = document.getElementById("list");
+
+    document.getElementById("showForm").addEventListener("click", function () {
+        form.hidden = false;
+        document.getElementById("title").focus();
+    });
+    document.getElementById("cancel").addEventListener("click", function () {
+        form.hidden = true;
+        form.reset();
+    });
+
+    function renderList() {
+        var list = getCases();
+        if (!list.length) {
+            listBox.innerHTML = '<p class="admin-empty">Пока нет проектов. Нажмите «Создать запись».</p>';
+            return;
+        }
+        listBox.innerHTML = list.map(function (c) {
+            return '<div class="admin-item">' +
+                '<div class="admin-info">' +
+                    '<b>' + c.title + '</b>' +
+                    '<span class="muted">' + (c.text || "") + '</span>' +
+                '</div>' +
+                '<div class="admin-actions">' +
+                    '<a class="btn btn-ghost" href="главная страница.html#cases">Смотреть на главной</a>' +
+                    '<button class="btn btn-danger" data-id="' + c.id + '">Удалить</button>' +
+                '</div>' +
+            '</div>';
+        }).join("");
+    }
+
+    listBox.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-id]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-id");
+        var list = getCases().filter(function (c) {
+            return String(c.id) !== String(id);
+        });
+        saveCases(list);
+        renderList();
+    });
+
+    function readImage(file) {
+        return new Promise(function (resolve) {
+            var reader = new FileReader();
+            reader.onload = function () {
+                var img = new Image();
+                img.onload = function () {
+                    var max = 1000;
+                    var w = img.width;
+                    var h = img.height;
+                    if (w > max) {
+                        h = Math.round(h * max / w);
+                        w = max;
+                    }
+                    var canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL("image/jpeg", 0.7));
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var title = document.getElementById("title").value.trim();
+        var text = document.getElementById("text").value.trim();
+        if (!title) return;
+
+        var inputs = document.querySelectorAll(".img-input");
+        var files = [];
+        for (var i = 0; i < inputs.length; i++) {
+            if (inputs[i].files[0]) files.push(inputs[i].files[0]);
+        }
+        Promise.all(files.map(readImage)).then(function (images) {
+            var list = getCases();
+            list.push({
+                id: String(Date.now()),
+                title: title,
+                text: text,
+                images: images
+            });
+            saveCases(list);
+
+            form.reset();
+            form.hidden = true;
+            renderList();
+        });
+    });
+
+    renderList();
+</script>
+
+</body>
+</html>
